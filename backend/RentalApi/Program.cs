@@ -1,5 +1,7 @@
 using RentalApi.Repositories;
 using RentalApi.Data;
+using RentalApi.Policies;
+using RentalApi.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -12,6 +14,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddScoped<VehicleRepository>();
 builder.Services.AddScoped<CustomerRepository>();
+builder.Services.AddScoped<RentalRepository>();
+builder.Services.AddScoped<IDiscountPolicy, LongRentalDiscount>();
+builder.Services.AddScoped<BookingService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -42,6 +42,32 @@ public class VehicleRepository
         return await reader.ReadAsync() ? Map(reader) : null;
     }
 
+    
+        // Vehicles that are active and free (no rental, no maintenance) for the whole date range
+    public async Task<List<Vehicle>> GetAvailableAsync(DateTime start, DateTime end)
+    {
+        const string filterSql = @"
+            WHERE v.is_active = 1
+              AND NOT EXISTS (SELECT 1 FROM rentals r
+                              WHERE r.vehicle_id = v.vehicle_id
+                                AND r.status IN ('booked','active')
+                                AND r.start_date <= @end AND r.end_date >= @start)
+              AND NOT EXISTS (SELECT 1 FROM maintenance m
+                              WHERE m.vehicle_id = v.vehicle_id
+                                AND m.start_date <= @end AND m.end_date >= @start)
+            ORDER BY v.vehicle_id";
+
+        var list = new List<Vehicle>();
+        using var conn = _db.Create();
+        await conn.OpenAsync();
+        using var cmd = new SqlCommand(SelectSql + filterSql, conn);
+        cmd.Parameters.AddWithValue("@start", start.Date);
+        cmd.Parameters.AddWithValue("@end", end.Date);
+        using var reader = await cmd.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+            list.Add(Map(reader));
+        return list;
+    }
     // Builds a Car, Bike or Van depending on the vehicle_type column
     private static Vehicle Map(SqlDataReader r)
     {
