@@ -11,6 +11,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddScoped<VehicleRepository>();
+builder.Services.AddScoped<CustomerRepository>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
