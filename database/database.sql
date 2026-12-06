@@ -347,9 +347,7 @@ GO
 /* Monthly income = rent + fines (deposits are refundable, refunds subtract) */
 CREATE VIEW vw_monthly_income AS
 SELECT FORMAT(paid_at, 'yyyy-MM') AS [month],
-       SUM(CASE WHEN payment_type IN ('rent','fine') THEN amount
-                WHEN payment_type = 'refund' THEN -amount
-                ELSE 0 END) AS income
+       
 FROM payments
 GROUP BY FORMAT(paid_at, 'yyyy-MM');
 GO
@@ -407,9 +405,8 @@ GO
 /* Dashboard KPIs: revenue, on-time return rate, overdue count */
 CREATE VIEW vw_kpis AS
 SELECT
-    (SELECT ISNULL(SUM(CASE WHEN payment_type IN ('rent','fine') THEN amount
-                            WHEN payment_type = 'refund' THEN -amount ELSE 0 END), 0)
-     FROM payments) AS total_revenue,
+        (SELECT ISNULL(SUM(amount), 0)
+     FROM payments WHERE payment_type IN ('rent','fine')) AS total_revenue,
     (SELECT CAST(100.0 * SUM(CASE WHEN actual_return_date <= end_date THEN 1 ELSE 0 END)
                  / NULLIF(COUNT(*), 0) AS DECIMAL(5,1))
      FROM rentals WHERE status = 'returned') AS on_time_return_pct,
