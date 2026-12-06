@@ -22,6 +22,10 @@ builder.Services.AddScoped<IFinePolicy, DamageFine>();
 builder.Services.AddScoped<ICommissionPolicy, PercentageCommission>();
 builder.Services.AddScoped<ReturnService>();
 builder.Services.AddScoped<ReportRepository>();
+builder.Services.AddScoped<AuthRepository>();
+builder.Services.AddScoped<INotificationSender, EmailSender>();
+builder.Services.AddScoped<INotificationSender, SmsSender>();
+builder.Services.AddScoped<AuthService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -1,0 +1,105 @@
+using System.Security.Cryptography;
+using Microsoft.Data.SqlClient;
+using RentalApi.Exceptions;
+using RentalApi.Models;
+using RentalApi.Repositories;
+
+namespace RentalApi.Services;
+
+public class AuthService
+{
+    private const int OtpMinutes = 5;
+    private const int MaxAttempts = 5;
+
+    private readonly AuthRepository _repo;
+    private readonly IEnumerable<INotificationSender> _senders;
+
+    public AuthService(AuthRepository repo, IEnumerable<INotificationSender> senders)
+    {
+        _repo = repo;
+        _senders = senders;
+    }
+
+    public async Task<string> SignupAsync(SignupRequest req)
+    {
+        string? email = string.IsNullOrWhiteSpace(req.Email) ? null : req.Email.Trim().ToLower();
+        string? phone = string.IsNullOrWhiteSpace(req.Phone) ? null : req.Phone.Trim();
+
+        if (string.IsNullOrWhiteSpace(req.FullName))
+            throw new AuthException("Full name is required.");
+        if (email == null && phone == null)
+            throw new AuthException("Give an email or a phone number.");
+        if (req.Password.Length < 6)
+            throw new AuthException("Password must be at least 6 characters.");
+
+        string hash = BCrypt.Net.BCrypt.HashPassword(req.Password);
+
+        int userId;
+        try
+        {
+            userId = await _repo.CreateUserAsync(req.FullName.Trim(), email, phone, hash);
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            throw new AuthException("This email or phone is already registered.", 409);
+        }
+
+        await SendOtpAsync(userId, email, phone);
+        return "Account created. A 6-digit code was sent. It is valid for 5 minutes.";
+    }
+
+    public async Task VerifyOtpAsync(VerifyOtpRequest req)
+    {
+        var user = await _repo.FindByLoginAsync(req.Login.Trim().ToLower())
+                   ?? await _repo.FindByLoginAsync(req.Login.Trim())
+                   ?? throw new AuthException("User not found.", 404);
+
+        if (user.IsVerified)
+            throw new AuthException("Account is already verified.");
+
+        var otp = await _repo.GetActiveOtpAsync(user.UserId)
+                  ?? throw new AuthException("No active code. Please sign up again.");
+
+        if (otp.Attempts >= MaxAttempts)
+            throw new AuthException("Too many wrong attempts.", 429);
+        if (otp.ExpiresAt < DateTime.Now)
+            throw new AuthException("The code has expired.");
+
+        if (!BCrypt.Net.BCrypt.Verify(req.Code.Trim(), otp.CodeHash))
+        {
+            await _repo.AddAttemptAsync(otp.OtpId);
+            throw new AuthException("Wrong code.");
+        }
+
+        await _repo.CompleteVerificationAsync(otp.OtpId, user.UserId);
+    }
+
+    public async Task<AuthUser> LoginAsync(LoginRequest req)
+    {
+        var user = await _repo.FindByLoginAsync(req.Login.Trim().ToLower())
+                   ?? await _repo.FindByLoginAsync(req.Login.Trim())
+                   ?? throw new AuthException("Wrong login or password.", 401);
+
+        if (!BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
+            throw new AuthException("Wrong login or password.", 401);
+
+        if (!user.IsVerified)
+            throw new AuthException("Please verify your OTP first.", 403);
+
+        return user;
+    }
+
+    private async Task SendOtpAsync(int userId, string? email, string? phone)
+    {
+        string channel = email != null ? "email" : "sms";
+        string recipient = email ?? phone!;
+
+        string code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        string codeHash = BCrypt.Net.BCrypt.HashPassword(code);
+
+        await _repo.SaveOtpAsync(userId, codeHash, channel, DateTime.Now.AddMinutes(OtpMinutes));
+
+        var sender = _senders.First(s => s.Channel == channel);
+        await sender.SendAsync(recipient, $"Your verification code is {code}");
+    }
+}
