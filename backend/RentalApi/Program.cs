@@ -27,6 +27,9 @@ builder.Services.AddScoped<INotificationSender, EmailSender>();
 builder.Services.AddScoped<INotificationSender, SmsSender>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<VehicleAdminRepository>();
+builder.Services.AddScoped<CancellationFine>();
+builder.Services.AddScoped<CancellationRepository>();
+builder.Services.AddScoped<CancellationService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
