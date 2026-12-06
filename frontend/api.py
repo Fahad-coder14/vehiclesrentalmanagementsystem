@@ -73,3 +73,19 @@ def return_vehicle(rental_id, body):
 
 def cancel(rental_id):
     return _post(f"/rentals/{rental_id}/cancel")
+
+# --- vehicle management ---
+def add_vehicle(body):
+    return _post("/vehicles", body)
+
+
+def deactivate_vehicle(vehicle_id):
+    return _post(f"/vehicles/{vehicle_id}/deactivate")
+
+
+def activate_vehicle(vehicle_id):
+    return _post(f"/vehicles/{vehicle_id}/activate")
+
+
+def add_maintenance(vehicle_id, body):
+    return _post(f"/vehicles/{vehicle_id}/maintenance", body)
