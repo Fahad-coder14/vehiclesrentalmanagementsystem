@@ -30,6 +30,8 @@ builder.Services.AddScoped<VehicleAdminRepository>();
 builder.Services.AddScoped<CancellationFine>();
 builder.Services.AddScoped<CancellationRepository>();
 builder.Services.AddScoped<CancellationService>();
+builder.Services.AddScoped<ReminderRepository>();
+builder.Services.AddHostedService<ReminderWorker>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
