@@ -17,6 +17,10 @@ builder.Services.AddScoped<CustomerRepository>();
 builder.Services.AddScoped<RentalRepository>();
 builder.Services.AddScoped<IDiscountPolicy, LongRentalDiscount>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<IFinePolicy, LateReturnFine>();
+builder.Services.AddScoped<IFinePolicy, DamageFine>();
+builder.Services.AddScoped<ICommissionPolicy, PercentageCommission>();
+builder.Services.AddScoped<ReturnService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
