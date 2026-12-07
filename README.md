@@ -30,6 +30,22 @@ dotnet run
 ```
 Open http://localhost:5295/swagger to try every endpoint.
 
+## 4. Run the frontend
+In a second terminal, with the backend still running:
+```powershell
+cd frontend
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+Open http://localhost:8501. The sidebar has pages for booking, managing rentals, customers and vehicles.
+
+## 5. Run the tests
+Stop the backend first (it locks the build files), then:
+```powershell
+cd backend\RentalApi.Tests
+dotnet test
+```
+
 ## Main endpoints
 | Area | Endpoints |
 |------|-----------|
