@@ -347,7 +347,7 @@ GO
 /* Monthly income = rent + fines (deposits are refundable, refunds subtract) */
 CREATE VIEW vw_monthly_income AS
 SELECT FORMAT(paid_at, 'yyyy-MM') AS [month],
-       
+              SUM(CASE WHEN payment_type IN ('rent','fine') THEN amount ELSE 0 END) AS income
 FROM payments
 GROUP BY FORMAT(paid_at, 'yyyy-MM');
 GO
