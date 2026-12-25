@@ -1,8 +1,10 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentalApi.Repositories;
 
 namespace RentalApi.Controllers;
 
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("api/reports")]
 public class ReportsController : ControllerBase

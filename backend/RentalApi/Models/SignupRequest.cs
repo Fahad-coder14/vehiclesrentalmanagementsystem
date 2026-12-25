@@ -1,4 +1,4 @@
-namespace RentalApi.Models;
+﻿namespace RentalApi.Models;
 
 public class SignupRequest
 {
@@ -6,4 +6,5 @@ public class SignupRequest
     public string? Email { get; set; }
     public string? Phone { get; set; }
     public string Password { get; set; } = "";
+    public string AccountType { get; set; } = "customer";   // customer or staff
 }

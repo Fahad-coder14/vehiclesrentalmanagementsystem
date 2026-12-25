@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using RentalApi.Models;
 
 namespace RentalApi.Repositories;
@@ -14,11 +14,12 @@ public class AuthRepository
     }
 
     // Returns the new user id. Throws SqlException 2601/2627 if email/phone already exists.
-    public async Task<int> CreateUserAsync(string fullName, string? email, string? phone, string passwordHash)
+    public async Task<int> CreateUserAsync(string fullName, string? email, string? phone, string passwordHash,
+        string role = "staff", bool isApproved = true)
     {
         const string sql = @"
-            INSERT INTO users (full_name, email, phone, password_hash, role, is_verified)
-            VALUES (@name, @email, @phone, @hash, 'staff', 0);
+            INSERT INTO users (full_name, email, phone, password_hash, role, is_verified, is_approved)
+            VALUES (@name, @email, @phone, @hash, @role, 0, @approved);
             SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
         await using var conn = new SqlConnection(_cs);
@@ -28,6 +29,8 @@ public class AuthRepository
         cmd.Parameters.AddWithValue("@email", (object?)email ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@phone", (object?)phone ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@hash", passwordHash);
+        cmd.Parameters.AddWithValue("@role", role);
+        cmd.Parameters.AddWithValue("@approved", isApproved);
         return (int)(await cmd.ExecuteScalarAsync())!;
     }
 
@@ -35,7 +38,7 @@ public class AuthRepository
     public async Task<AuthUser?> FindByLoginAsync(string login)
     {
         const string sql = @"
-            SELECT user_id, full_name, email, phone, password_hash, role, is_verified
+            SELECT user_id, full_name, email, phone, password_hash, role, is_verified, is_approved
             FROM users WHERE email = @login OR phone = @login";
 
         await using var conn = new SqlConnection(_cs);
@@ -53,8 +56,71 @@ public class AuthRepository
             Phone = r.IsDBNull(3) ? null : r.GetString(3),
             PasswordHash = r.GetString(4),
             Role = r.GetString(5),
-            IsVerified = r.GetBoolean(6)
+            IsVerified = r.GetBoolean(6),
+            IsApproved = r.GetBoolean(7)
         };
+    }
+
+    // Staff who verified their OTP but are still waiting for the admin.
+    public async Task<List<AuthUser>> ListPendingStaffAsync()
+    {
+        const string sql = @"
+            SELECT user_id, full_name, email, phone
+            FROM users
+            WHERE role = 'staff' AND is_approved = 0 AND is_verified = 1
+            ORDER BY user_id";
+
+        var list = new List<AuthUser>();
+        await using var conn = new SqlConnection(_cs);
+        await conn.OpenAsync();
+        await using var cmd = new SqlCommand(sql, conn);
+        await using var r = await cmd.ExecuteReaderAsync();
+        while (await r.ReadAsync())
+        {
+            list.Add(new AuthUser
+            {
+                UserId = r.GetInt32(0),
+                FullName = r.GetString(1),
+                Email = r.IsDBNull(2) ? null : r.GetString(2),
+                Phone = r.IsDBNull(3) ? null : r.GetString(3),
+                Role = "staff",
+                IsVerified = true,
+                IsApproved = false
+            });
+        }
+        return list;
+    }
+
+    // True if a waiting staff account was approved.
+    public async Task<bool> ApproveStaffAsync(int userId)
+    {
+        const string sql = @"
+            UPDATE users SET is_approved = 1
+            WHERE user_id = @id AND role = 'staff' AND is_approved = 0";
+
+        await using var conn = new SqlConnection(_cs);
+        await conn.OpenAsync();
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@id", userId);
+        return await cmd.ExecuteNonQueryAsync() > 0;
+    }
+
+    // True if a waiting staff account was rejected (deleted).
+    public async Task<bool> RejectStaffAsync(int userId)
+    {
+        const string sql = @"
+            SET NOCOUNT ON;
+            DELETE o FROM otp_codes o
+              JOIN users u ON u.user_id = o.user_id
+              WHERE u.user_id = @id AND u.role = 'staff' AND u.is_approved = 0;
+            DELETE FROM users WHERE user_id = @id AND role = 'staff' AND is_approved = 0;
+            SELECT @@ROWCOUNT;";
+
+        await using var conn = new SqlConnection(_cs);
+        await conn.OpenAsync();
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@id", userId);
+        return (int)(await cmd.ExecuteScalarAsync())! > 0;
     }
 
     // Removes unused old codes, then saves the new one.

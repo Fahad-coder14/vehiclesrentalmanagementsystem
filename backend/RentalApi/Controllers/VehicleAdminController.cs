@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using RentalApi.Models;
@@ -5,6 +6,7 @@ using RentalApi.Repositories;
 
 namespace RentalApi.Controllers;
 
+[Authorize(Roles = "admin")]
 [ApiController]
 [Route("api/vehicles")]
 public class VehicleAdminController : ControllerBase

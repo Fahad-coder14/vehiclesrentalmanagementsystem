@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using Microsoft.Data.SqlClient;
 using RentalApi.Exceptions;
 using RentalApi.Models;
@@ -24,9 +24,12 @@ public class AuthService
     {
         string? email = string.IsNullOrWhiteSpace(req.Email) ? null : req.Email.Trim().ToLower();
         string? phone = string.IsNullOrWhiteSpace(req.Phone) ? null : req.Phone.Trim();
+        string type = (req.AccountType ?? "customer").Trim().ToLower();
 
         if (string.IsNullOrWhiteSpace(req.FullName))
             throw new AuthException("Full name is required.");
+        if (type != "customer" && type != "staff")
+            throw new AuthException("Account type must be customer or staff.");
         if (email == null && phone == null)
             throw new AuthException("Give an email or a phone number.");
         if (req.Password.Length < 6)
@@ -34,10 +37,13 @@ public class AuthService
 
         string hash = BCrypt.Net.BCrypt.HashPassword(req.Password);
 
+        // Customers are approved at once. Staff must wait for the admin.
+        bool approved = type == "customer";
+
         int userId;
         try
         {
-            userId = await _repo.CreateUserAsync(req.FullName.Trim(), email, phone, hash);
+            userId = await _repo.CreateUserAsync(req.FullName.Trim(), email, phone, hash, type, approved);
         }
         catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
@@ -45,7 +51,10 @@ public class AuthService
         }
 
         await SendOtpAsync(userId, email, phone);
-        return "Account created. A 6-digit code was sent. It is valid for 5 minutes.";
+
+        return approved
+            ? "Account created. A 6-digit code was sent. It is valid for 5 minutes."
+            : "Account created. A 6-digit code was sent. After you verify it, the admin must approve your staff account before you can log in.";
     }
 
     public async Task VerifyOtpAsync(VerifyOtpRequest req)
@@ -86,7 +95,27 @@ public class AuthService
         if (!user.IsVerified)
             throw new AuthException("Please verify your OTP first.", 403);
 
+        if (!user.IsApproved)
+            throw new AuthException("Your staff account is waiting for admin approval.", 403);
+
         return user;
+    }
+
+    public Task<List<AuthUser>> PendingStaffAsync()
+    {
+        return _repo.ListPendingStaffAsync();
+    }
+
+    public async Task ApproveStaffAsync(int userId)
+    {
+        if (!await _repo.ApproveStaffAsync(userId))
+            throw new AuthException("No waiting staff account with that id.", 404);
+    }
+
+    public async Task RejectStaffAsync(int userId)
+    {
+        if (!await _repo.RejectStaffAsync(userId))
+            throw new AuthException("No waiting staff account with that id.", 404);
     }
 
     private async Task SendOtpAsync(int userId, string? email, string? phone)

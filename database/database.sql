@@ -29,8 +29,9 @@ CREATE TABLE users (
     password_hash  NVARCHAR(255) NOT NULL,
     role           NVARCHAR(10)  NOT NULL DEFAULT 'staff',
     is_verified    BIT           NOT NULL DEFAULT 0,
+    is_approved    BIT           NOT NULL DEFAULT 1,   -- staff accounts wait for admin approval (0 until approved)
     created_at     DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
-    CONSTRAINT chk_user_role    CHECK (role IN ('admin','staff')),
+    CONSTRAINT chk_user_role    CHECK (role IN ('admin','staff','customer')),
     CONSTRAINT chk_user_contact CHECK (email IS NOT NULL OR phone IS NOT NULL)
 );
 -- Unique only when present (a plain UNIQUE would allow just one NULL in SQL Server)
@@ -65,8 +66,12 @@ CREATE TABLE customers (
     email           NVARCHAR(100) NULL,
     licence_no      NVARCHAR(30)  NOT NULL,
     licence_expiry  DATE          NOT NULL,
-    is_blacklisted  BIT           NOT NULL DEFAULT 0
+    is_blacklisted  BIT           NOT NULL DEFAULT 0,
+    user_id         INT           NULL,              -- login account of a customer (NULL for walk-in customers)
+    CONSTRAINT fk_customer_user FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
+-- One login account can own only one customer profile
+CREATE UNIQUE INDEX ux_customers_user ON customers(user_id) WHERE user_id IS NOT NULL;
 
 /* ------------------------------------------------------------
    4. VEHICLES + CARS / BIKES / VANS
@@ -418,8 +423,8 @@ GO
    password_hash values are placeholders; the C# app must store real hashes.
    ============================================================ */
 INSERT INTO users (full_name, email, phone, password_hash, role, is_verified) VALUES
-(N'Admin Ali',  N'admin@rental.pk', N'03001234567', N'HASH_PLACEHOLDER_1', 'admin', 1),
-(N'Staff Sara', N'sara@rental.pk',  N'03111234567', N'HASH_PLACEHOLDER_2', 'staff', 1);
+(N'Admin Ali',  N'admin@rental.pk', N'03001234567', N'$2b$11$y1wRRRfTXfzVb8HiZCicKuH9tZLnJGdsKe4tnl8yXc8Qxq5sHzEcW', 'admin', 1),
+(N'Staff Sara', N'sara@rental.pk',  N'03111234567', N'$2b$11$I64Wjh7U8B6.jgAKfJWY8uq4/8wUc7FKR/S8znADABO/emWVSMdRC', 'staff', 1);
 
 INSERT INTO customers (name, cnic, phone, email, licence_no, licence_expiry, is_blacklisted) VALUES
 (N'Bilal Khan',  N'35202-1111111-1', N'03211111111', N'bilal@mail.com', N'LHR-1001', '2028-05-01', 0),

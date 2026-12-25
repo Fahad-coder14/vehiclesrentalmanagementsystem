@@ -1,8 +1,10 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentalApi.Services;
 
 namespace RentalApi.Controllers;
 
+[Authorize(Roles = "staff,admin")]
 [ApiController]
 [Route("api/rentals")]
 public class CancellationController : ControllerBase

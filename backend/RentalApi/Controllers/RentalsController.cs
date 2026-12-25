@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentalApi.Exceptions;
 using RentalApi.Models;
@@ -6,6 +7,7 @@ using RentalApi.Services;
 
 namespace RentalApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/rentals")]
 public class RentalsController : ControllerBase
@@ -44,6 +46,7 @@ public class RentalsController : ControllerBase
     }
 
     // FR-05 / FR-06: book a vehicle
+    [Authorize(Roles = "staff,admin")]
     [HttpPost]
     public async Task<IActionResult> Book(CreateBookingRequest request)
     {
@@ -84,3 +87,4 @@ public class RentalsController : ControllerBase
         }
     }
 }
+

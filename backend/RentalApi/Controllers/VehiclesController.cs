@@ -1,9 +1,11 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentalApi.Models;
 using RentalApi.Repositories;
 
 namespace RentalApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/vehicles")]
 public class VehiclesController : ControllerBase
