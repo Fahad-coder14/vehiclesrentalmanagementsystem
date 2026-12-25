@@ -10,8 +10,8 @@ Command: `dotnet test` in `backend/RentalApi.Tests`
 
 | Result | Count |
 |--------|-------|
-| Total | 32 |
-| Passed | 32 |
+| Total | 48 |
+| Passed | 48 |
 | Failed | 0 |
 
 The tests cover the vehicle rent and deposit rules, the fine policies, and the discount and commission policies.
