@@ -47,8 +47,24 @@ Everyone starts on the **Home** page. Before you log in, the menu shows only Hom
 Demo accounts: admin `admin@rental.pk` with password `Admin@123`, staff `sara@rental.pk` with password `Staff@123`.
 
 ## 3. Customer: profile, booking and my rentals
-(to be written)
 
+**Create your profile (first time only)**
+1. Log in as a customer and open **My Rentals** from the menu.
+2. Fill in your full name, CNIC (like 35202-1234567-1), phone, email (optional), driving licence number and the licence expiry date. The expiry date must be in the future.
+3. Click **Save my profile**. If something is wrong, red messages tell you what to fix.
+
+**Book a vehicle**
+1. Open **Browse Vehicles**.
+2. Choose a start date and an end date. If your licence expires before the end date, the page warns you.
+3. The table lists the vehicles that are free on those dates, with the daily rate, number of days, total rent and deposit.
+4. Choose a vehicle in the box and click **Book this vehicle**. A green message shows your rental number, the amount due and the deposit.
+5. Longer rentals get a discount automatically: 5% from 3 days, 10% from 5 days and 15% from 7 days.
+
+**See and cancel your rentals**
+1. **My Rentals** lists your rentals with the status (booked, active, returned or cancelled), rent, discount, amount due and deposit.
+2. To cancel a booked rental, choose it in the **Cancel a booking** box and click **Cancel this booking**.
+3. Cancelling the day before the start date or later costs 20% of the rent. Cancelling earlier is free.
+4. The deposit is refunded when the vehicle is returned, minus any fines.
 ## 4. Staff: booking for a customer
 (to be written)
 
@@ -66,3 +82,4 @@ Demo accounts: admin `admin@rental.pk` with password `Admin@123`, staff `sara@re
 
 ## 9. Admin: approving staff
 (to be written)
+
