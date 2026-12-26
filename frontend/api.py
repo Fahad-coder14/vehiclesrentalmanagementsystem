@@ -160,3 +160,8 @@ def activate_vehicle(vehicle_id):
 
 def add_maintenance(vehicle_id, body):
     return _post(f"/vehicles/{vehicle_id}/maintenance", body)
+
+
+def get_rentals(status=None):
+    """All rentals for the staff desk. status can be booked, active, returned or cancelled."""
+    return _get("/rentals", {"status": status} if status else None)
