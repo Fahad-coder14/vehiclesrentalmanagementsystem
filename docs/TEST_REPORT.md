@@ -10,8 +10,8 @@ Command: `dotnet test` in `backend/RentalApi.Tests`
 
 | Result | Count |
 |--------|-------|
-| Total | 84 |
-| Passed | 84 |
+| Total | 94 |
+| Passed | 94 |
 | Failed | 0 |
 
 The tests cover:
@@ -19,10 +19,12 @@ The tests cover:
 - the fine policies, and the discount and commission policies
 - the validation rules for sign-up, customers, vehicles and maintenance (good data accepted, bad data rejected)
 - login token creation (user id, name, role, issuer, audience, expiry and signature)
+- the OTP code rule (exactly 6 digits, never empty)
+- the resend rule (a new code only after 60 seconds, and always after the old code has expired)
 
 ## 2. Manual API tests (Swagger)
 
-Tests 1 to 6 were run on 25 December 2026 and tests 7 to 12 on 26 December 2026, at http://localhost:5295/swagger
+Tests 1 to 6 were run on 25 December 2026 tests 7 to 12 on 26 December 2026 at http://localhost:5295/swagger, and tests 13 to 15 on 26 December 2026 on the website at http://localhost:8501
 
 | No. | Test | Expected | Actual | Pass/Fail |
 |-----|------|----------|--------|-----------|
@@ -38,7 +40,10 @@ Tests 1 to 6 were run on 25 December 2026 and tests 7 to 12 on 26 December 2026,
 | 10 | GET /api/vehicles without a login token | Refused | 401 Unauthorized | Pass |
 | 11 | GET /api/reports/kpis with a staff token (Sara) | Refused, reports are admin only | 403 Forbidden | Pass |
 | 12 | GET /api/customers with the same staff token | Allowed, staff manage customers | 200, list of customers | Pass |
+| 13 | Website, Verify code tab: click "Send a new code" more than 60 seconds after sign-up | A new code is sent | Green message: "A new 6-digit code was sent. It is valid for 5 minutes." | Pass |
+| 14 | Click "Send a new code" again within a few seconds | Refused, wait 60 seconds | Red message asking to wait before asking for a new code | Pass |
+| 15 | Enter the new code from the backend window and click Verify | Account verified | Account verified | Pass |
 
 ## 3. Problems found
 
-None. All tests gave the expected result. The only slow point was downloading the test packages on a slow internet connection.
+One problem was found and fixed on 26 December 2026. The new unit test for the OTP code showed that an empty code was still accepted, because the pattern check skips empty text. The code is now marked as required and all tests pass. Everything else gave the expected result.
