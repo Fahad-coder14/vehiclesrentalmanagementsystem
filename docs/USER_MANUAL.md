@@ -66,8 +66,23 @@ Demo accounts: admin `admin@rental.pk` with password `Admin@123`, staff `sara@re
 3. Cancelling the day before the start date or later costs 20% of the rent. Cancelling earlier is free.
 4. The deposit is refunded when the vehicle is returned, minus any fines.
 ## 4. Staff: booking for a customer
-(to be written)
 
+Staff and the admin book vehicles for customers who come to the rental desk.
+
+1. Log in as staff and open **Book a Rental**.
+2. Choose the **Start date** and the **End date**. Past dates cannot be chosen.
+3. The table shows the vehicles that are free on those dates, with the daily rate, number of days, total rent and deposit.
+4. Under **Choose the customer and the vehicle**, pick the customer from the list. Customers with an expired licence or a blocked account are not listed. If the customer is new, add them first on the **Customers** page.
+5. Pick the vehicle from the second list.
+6. Click **Book now**. A green message shows the rental number, the amount due and the deposit.
+7. The rental is recorded under your own login. This is how the staff member who completes a rental later gets the commission.
+
+If a booking is refused, a red message explains why. Common reasons:
+- The vehicle is already booked, or under maintenance, on those dates.
+- The customer's licence expires before the rental ends.
+- The start date is in the past.
+
+Discounts for longer rentals are added automatically: 5% from 3 days, 10% from 5 days and 15% from 7 days.
 ## 5. Staff: picking up and returning a vehicle
 (to be written)
 
@@ -82,4 +97,5 @@ Demo accounts: admin `admin@rental.pk` with password `Admin@123`, staff `sara@re
 
 ## 9. Admin: approving staff
 (to be written)
+
 
