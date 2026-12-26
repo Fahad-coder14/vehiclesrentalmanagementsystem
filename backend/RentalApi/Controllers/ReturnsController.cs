@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentalApi.Models;
 using RentalApi.Services;
@@ -39,7 +40,7 @@ public class ReturnsController : ControllerBase
     {
         try
         {
-            var summary = await _returns.ReturnAsync(id, request);
+            var summary = await _returns.ReturnAsync(id, request, int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
             return Ok(summary);
         }
         catch (KeyNotFoundException ex)
@@ -56,3 +57,4 @@ public class ReturnsController : ControllerBase
         }
     }
 }
+

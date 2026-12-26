@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentalApi.Exceptions;
 using RentalApi.Models;
@@ -52,6 +53,7 @@ public class RentalsController : ControllerBase
     {
         try
         {
+            request.UserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var rental = await _booking.BookAsync(request);
 
             return StatusCode(StatusCodes.Status201Created, new
@@ -87,4 +89,5 @@ public class RentalsController : ControllerBase
         }
     }
 }
+
 

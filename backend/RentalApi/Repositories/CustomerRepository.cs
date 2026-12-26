@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using RentalApi.Data;
 using RentalApi.Models;
 
@@ -35,12 +35,24 @@ public class CustomerRepository
         return await reader.ReadAsync() ? Map(reader) : null;
     }
 
-    public async Task<int> AddAsync(Customer c)
+    // The customer profile that belongs to a logged-in customer account (null if none yet).
+    public async Task<Customer?> GetByUserIdAsync(int userId)
+    {
+        using var conn = _db.Create();
+        await conn.OpenAsync();
+        using var cmd = new SqlCommand(SelectSql + " WHERE user_id = @uid", conn);
+        cmd.Parameters.AddWithValue("@uid", userId);
+        using var reader = await cmd.ExecuteReaderAsync();
+        return await reader.ReadAsync() ? Map(reader) : null;
+    }
+
+    // userId is only given when a customer creates their own profile.
+    public async Task<int> AddAsync(Customer c, int? userId = null)
     {
         const string sql = @"
-            INSERT INTO customers (name, cnic, phone, email, licence_no, licence_expiry, is_blacklisted)
+            INSERT INTO customers (name, cnic, phone, email, licence_no, licence_expiry, is_blacklisted, user_id)
             OUTPUT INSERTED.customer_id
-            VALUES (@name, @cnic, @phone, @email, @licenceNo, @licenceExpiry, @blacklisted)";
+            VALUES (@name, @cnic, @phone, @email, @licenceNo, @licenceExpiry, @blacklisted, @userId)";
 
         using var conn = _db.Create();
         await conn.OpenAsync();
@@ -52,6 +64,7 @@ public class CustomerRepository
         cmd.Parameters.AddWithValue("@licenceNo", c.LicenceNo);
         cmd.Parameters.AddWithValue("@licenceExpiry", c.LicenceExpiry.Date);
         cmd.Parameters.AddWithValue("@blacklisted", c.IsBlacklisted);
+        cmd.Parameters.AddWithValue("@userId", (object?)userId ?? DBNull.Value);
         return (int)(await cmd.ExecuteScalarAsync())!;
     }
 

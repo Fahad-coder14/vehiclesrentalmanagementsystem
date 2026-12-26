@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -75,6 +75,7 @@ builder.Services.AddScoped<CancellationFine>();
 builder.Services.AddScoped<CancellationRepository>();
 builder.Services.AddScoped<CancellationService>();
 builder.Services.AddScoped<ReminderRepository>();
+builder.Services.AddScoped<MyRentalsRepository>();
 builder.Services.AddHostedService<ReminderWorker>();
 var app = builder.Build();
 

@@ -1,4 +1,4 @@
-using RentalApi.Models;
+﻿using RentalApi.Models;
 using RentalApi.Policies;
 using RentalApi.Repositories;
 
@@ -34,7 +34,7 @@ public class ReturnService
     }
 
     // active -> returned, with fines, refund and commission
-    public async Task<ReturnSummary> ReturnAsync(int rentalId, ReturnRequest request)
+    public async Task<ReturnSummary> ReturnAsync(int rentalId, ReturnRequest request, int staffUserId)
     {
         var rental = await _rentals.GetByIdAsync(rentalId)
             ?? throw new KeyNotFoundException($"Rental {rentalId} not found.");
@@ -98,7 +98,7 @@ public class ReturnService
         var commission = new Commission
         {
             RentalId = rentalId,
-            UserId = rental.UserId,
+            UserId = staffUserId,
             RatePercent = _commissionPolicy.RatePercent,
             Amount = _commissionPolicy.Calculate(rentDue)
         };
