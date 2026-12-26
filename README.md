@@ -67,7 +67,7 @@ dotnet test
 | Admin | `admin@rental.pk` | `Admin@123` |
 | Staff | `sara@rental.pk` | `Staff@123` |
 
-Customers sign up on the Home page, verify the 6-digit code, then create their customer profile.
+Customers sign up on the Home page, verify the 6-digit code, then create their customer profile. If the code expires, they can ask for a new one after 60 seconds. Email codes are sent through Gmail. SMS codes are simulated: they are printed in the backend window.
 
 ## Roles
 | Role | What they can do |
@@ -89,12 +89,12 @@ New staff accounts must be approved by the admin before they can log in.
 ## Main endpoints
 | Area | Endpoints |
 |------|-----------|
-| Auth | `POST /api/auth/signup`, `/verify-otp`, `/login` |
+| Auth | `POST /api/auth/signup`, `/verify-otp`, `/resend-otp`, `/login` |
 | Admin approvals | `GET /api/auth/pending-staff`, `POST /api/auth/approve-staff/{id}`, `/reject-staff/{id}` |
 | Customer self-service | `GET/POST /api/me/profile`, `GET/POST /api/me/rentals`, `POST /api/me/rentals/{id}/cancel` |
 | Vehicles | `GET /api/vehicles` (any user), `POST /api/vehicles`, `PUT /api/vehicles/{id}/rate`, `POST /api/vehicles/{id}/deactivate`, `/maintenance` (admin) |
 | Customers | `GET/POST /api/customers` (staff, admin) |
-| Rentals | `GET /api/rentals/available`, `POST /api/rentals` (staff, admin), `POST /api/rentals/{id}/pickup`, `/return`, `/cancel` (staff, admin) |
+| Rentals | `GET /api/rentals/available`, `GET /api/rentals?status=` (staff, admin), `POST /api/rentals` (staff, admin), `POST /api/rentals/{id}/pickup`, `/return`, `/cancel` (staff, admin) |
 | Reports | `GET /api/reports/kpis`, `/monthly-income`, `/most-rented`, `/overdue`, `/utilisation` (admin) |
 
 ## OOP design
