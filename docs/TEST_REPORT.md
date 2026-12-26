@@ -10,8 +10,8 @@ Command: `dotnet test` in `backend/RentalApi.Tests`
 
 | Result | Count |
 |--------|-------|
-| Total | 94 |
-| Passed | 94 |
+| Total | 100 |
+| Passed | 100 |
 | Failed | 0 |
 
 The tests cover:
@@ -21,10 +21,11 @@ The tests cover:
 - login token creation (user id, name, role, issuer, audience, expiry and signature)
 - the OTP code rule (exactly 6 digits, never empty)
 - the resend rule (a new code only after 60 seconds, and always after the old code has expired)
+- the phone format rule (+92 and 03 numbers are saved in one format, so a number cannot sign up twice)
 
 ## 2. Manual API tests (Swagger)
 
-Tests 1 to 6 were run on 25 December 2026 tests 7 to 12 on 26 December 2026 at http://localhost:5295/swagger, and tests 13 to 15 on 26 December 2026 on the website at http://localhost:8501
+Tests 1 to 6 were run on 25 December 2026 tests 7 to 12 on 26 December 2026 at http://localhost:5295/swagger, and tests 13 to 16 on 26 December 2026 on the website at http://localhost:8501
 
 | No. | Test | Expected | Actual | Pass/Fail |
 |-----|------|----------|--------|-----------|
@@ -43,6 +44,7 @@ Tests 1 to 6 were run on 25 December 2026 tests 7 to 12 on 26 December 2026 at h
 | 13 | Website, Verify code tab: click "Send a new code" more than 60 seconds after sign-up | A new code is sent | Green message: "A new 6-digit code was sent. It is valid for 5 minutes." | Pass |
 | 14 | Click "Send a new code" again within a few seconds | Refused, wait 60 seconds | Red message asking to wait before asking for a new code | Pass |
 | 15 | Enter the new code from the backend window and click Verify | Account verified | Account verified | Pass |
+| 16 | Website, Sign up tab: sign up with +923005551234 after 03005551234 was already registered | Refused, same number | Red message: "This email or phone is already registered." | Pass |
 
 ## 3. Problems found
 
