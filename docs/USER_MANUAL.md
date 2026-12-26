@@ -137,7 +137,40 @@ Only rentals with the status **booked** appear in the Cancel list. A rental that
 Customers can also cancel their own booked rentals. They do this on the **My Rentals** page (see section 3).
 
 ## 7. Managing customers and vehicles
-(to be written)
+
+### Customers (staff and admin)
+
+Open **Customers** in the left menu. The page has an **Add a customer** form on top and an **All customers** table below it.
+
+To add a customer, fill in the form and click **Save customer**:
+
+- **Full name**: letters only.
+- **CNIC**: in the form `35202-1234567-1`.
+- **Phone**: in the form `03XXXXXXXXX` (or starting with `+92`).
+- **Email**: optional.
+- **Licence number**: the number on the driving licence.
+- **Licence expiry**: must be a date in the future.
+
+If something is wrong, a red message tells you which field to fix. Nothing is saved until every field is correct.
+
+The **All customers** table shows every customer. Two columns are important:
+
+- **isBlacklisted**: ticked when the customer is not allowed to rent.
+- **canRent**: ticked when the customer may rent now. It is not ticked if the customer is blacklisted or the licence has expired.
+
+### Vehicles (admin only)
+
+Open **Vehicles** in the left menu. The page has four tabs.
+
+**All vehicles**: a table of every vehicle with its registration number, make, model, type, daily rate, deposit and the price for 3 days. The **isActive** column shows whether the vehicle can be rented.
+
+**Add a vehicle**: choose the **Type** (car, bike or van), then fill in the registration number (for example `LHR-1234`), make, model, daily rate, seats and transmission. Click **Save vehicle**. The deposit is worked out automatically from the daily rate.
+
+**Activate / deactivate**: type the vehicle id and click **Deactivate** to stop the vehicle being rented, for example when it is broken. Click **Activate** to make it available again.
+
+**Maintenance**: type the vehicle id, the start and end dates, a short description (for example "Service") and the cost in rupees. Click **Save maintenance** to record the work done on the vehicle.
+
+Staff members cannot see the Vehicles page. If a staff member or customer tries to open it, the app sends them away.
 
 ## 8. Reports and dashboard
 (to be written)
