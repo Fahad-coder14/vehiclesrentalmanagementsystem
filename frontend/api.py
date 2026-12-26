@@ -165,3 +165,7 @@ def add_maintenance(vehicle_id, body):
 def get_rentals(status=None):
     """All rentals for the staff desk. status can be booked, active, returned or cancelled."""
     return _get("/rentals", {"status": status} if status else None)
+
+
+def resend_otp(body):
+    return _post("/auth/resend-otp", body)
