@@ -133,3 +133,24 @@ with tab_verify:
                     st.success(data["message"])
                 else:
                     st.error(auth.error_text(data))
+
+    st.divider()
+    st.caption("Code expired or did not arrive? You can ask for a new one once every 60 seconds.")
+    resend_login = st.text_input(
+        "Email or phone to send the new code to",
+        value=st.session_state.get("pending_login", ""),
+        key="resend_login",
+    )
+    if st.button("Send a new code"):
+        if not resend_login.strip():
+            st.error("Enter the email or phone you signed up with.")
+        else:
+            try:
+                ok, data = api.resend_otp({"login": resend_login.strip()})
+            except requests.exceptions.RequestException:
+                st.error(BACKEND_DOWN)
+            else:
+                if ok:
+                    st.success(data["message"])
+                else:
+                    st.error(auth.error_text(data))
