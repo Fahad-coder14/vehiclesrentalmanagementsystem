@@ -11,55 +11,66 @@ st.set_page_config(page_title="Book a Rental", layout="wide")
 auth.require_login(["staff", "admin"])
 st.title("Book a Rental")
 
+BACKEND_DOWN = "Cannot reach the backend. Start it with `dotnet run` in backend/RentalApi."
 
-def show_result(ok, data, success_text):
-    if ok:
-        st.success(success_text)
-        st.json(data)
-    else:
-        message = data.get("error") if isinstance(data, dict) and "error" in data else data
-        st.error(message)
+# ---------- 1. Choose the dates ----------
+st.subheader("1. Choose the dates")
+today = datetime.date.today()
+col1, col2 = st.columns(2)
+start = col1.date_input("Start date", today + datetime.timedelta(days=1), min_value=today)
+end = col2.date_input("End date", today + datetime.timedelta(days=3), min_value=today)
 
-
-try:
-    # --- 1. Search available vehicles ---
-    st.subheader("1. Find available vehicles")
-    today = datetime.date.today()
-    col1, col2 = st.columns(2)
-    start = col1.date_input("Start date", today + datetime.timedelta(days=1))
-    end = col2.date_input("End date", today + datetime.timedelta(days=3))
-
-    if end < start:
-        st.warning("End date must not be before the start date.")
-    else:
-        available = api.get_available(start.isoformat(), end.isoformat())
-        if available:
-            st.dataframe(pd.DataFrame(available), use_container_width=True)
-        else:
-            st.info("No vehicles are available on those dates.")
-
-    # --- 2. Customers (to look up the id) ---
-    with st.expander("Customers (look up an id)"):
-        st.dataframe(pd.DataFrame(api.get_customers()), use_container_width=True)
-
-except requests.exceptions.RequestException:
-    st.error("Cannot reach the backend. Start it with `dotnet run` in backend/RentalApi.")
+if end < start:
+    st.warning("The end date must not be before the start date.")
     st.stop()
 
-# --- 3. Book ---
-st.subheader("2. Book")
+try:
+    available = api.get_available(start.isoformat(), end.isoformat())
+    customers = api.get_customers()
+except requests.exceptions.RequestException:
+    st.error(BACKEND_DOWN)
+    st.stop()
+
+if not available:
+    st.info("No vehicles are available on those dates. Try other dates.")
+    st.stop()
+
+st.write("Vehicles available on these dates:")
+table = pd.DataFrame(available)[["regNo", "make", "model", "vehicleType", "dailyRate", "days", "rent", "deposit"]]
+table.columns = ["Reg no", "Make", "Model", "Type", "Daily rate", "Days", "Rent", "Deposit"]
+st.dataframe(table, use_container_width=True, hide_index=True)
+
+# ---------- 2. Choose the customer and the vehicle ----------
+st.subheader("2. Choose the customer and the vehicle")
+rentable = [c for c in customers if c["canRent"]]
+if not rentable:
+    st.warning("There is no customer who can rent. Add one on the Customers page first.")
+    st.stop()
+
+customer_options = {f"#{c['customerId']}  {c['name']}  ({c['cnic']})": c["customerId"] for c in rentable}
+vehicle_options = {
+    f"{v['regNo']}  -  {v['make']} {v['model']} ({v['vehicleType']})  -  Rs {v['rent']:,.0f}": v["vehicleId"]
+    for v in available
+}
+
 with st.form("book_form"):
-    customer_id = st.number_input("Customer id", min_value=1, step=1)
-    vehicle_id = st.number_input("Vehicle id", min_value=1, step=1)
-    user_id = st.number_input("Staff user id", min_value=1, step=1, value=2)
+    customer_label = st.selectbox("Customer", list(customer_options.keys()))
+    vehicle_label = st.selectbox("Vehicle", list(vehicle_options.keys()))
+    st.caption("The rental is recorded under your login. Customers with an expired licence or a blocked account are not listed.")
     submitted = st.form_submit_button("Book now")
 
 if submitted:
     ok, data = api.book({
-        "customerId": int(customer_id),
-        "vehicleId": int(vehicle_id),
-        "userId": int(user_id),
+        "customerId": customer_options[customer_label],
+        "vehicleId": vehicle_options[vehicle_label],
+        "userId": st.session_state["user_id"],
         "startDate": start.isoformat(),
         "endDate": end.isoformat(),
     })
-    show_result(ok, data, "Rental booked.")
+    if ok:
+        st.success(
+            f"Rental #{data['rentalId']} booked. "
+            f"Amount due Rs {data['amountDue']:,.0f}, deposit Rs {data['depositAmount']:,.0f}."
+        )
+    else:
+        st.error(auth.error_text(data))
