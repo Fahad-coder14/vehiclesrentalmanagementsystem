@@ -1,12 +1,14 @@
-import datetime
+﻿import datetime
 
 import pandas as pd
 import requests
 import streamlit as st
 
 import api
+import auth
 
 st.set_page_config(page_title="Rental Dashboard", layout="wide")
+auth.require_login(["admin"])
 st.title("Car and Bike Rental Dashboard")
 
 try:

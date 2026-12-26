@@ -1,11 +1,13 @@
-import datetime
+﻿import datetime
 
 import requests
 import streamlit as st
 
 import api
+import auth
 
 st.set_page_config(page_title="Manage Rentals", layout="wide")
+auth.require_login(["staff", "admin"])
 st.title("Manage Rentals")
 
 
