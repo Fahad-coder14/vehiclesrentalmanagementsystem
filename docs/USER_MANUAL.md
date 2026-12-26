@@ -173,7 +173,38 @@ Open **Vehicles** in the left menu. The page has four tabs.
 Staff members cannot see the Vehicles page. If a staff member or customer tries to open it, the app sends them away.
 
 ## 8. Reports and dashboard
-(to be written)
+
+The dashboard is for the admin only. Log in as admin and click **Reports** in the left menu. The page is called **Car and Bike Rental Dashboard**.
+
+### The three numbers at the top
+
+- **Total revenue**: all the rent the business has earned.
+- **On-time returns**: the percentage of vehicles that were returned on or before the end date.
+- **Overdue rentals**: how many active rentals are past their end date right now.
+
+### Monthly income
+
+A bar chart with one bar for each month. A taller bar means more money earned in that month.
+
+### Most rented vehicles
+
+A bar chart of the vehicles that were rented most often. Each bar is labelled with the registration number and the make.
+
+### Overdue rentals
+
+A table of rentals that should have been returned already. For each one it shows the rental id, the customer, the customer's phone number, the registration number, the end date and how many days it is overdue. Staff can use the phone number to call the customer.
+
+### Vehicle utilisation
+
+This chart shows how busy each vehicle was in a period.
+
+1. Choose the **From** date and the **To** date.
+2. The chart updates and shows one bar for each vehicle.
+3. A bar close to 100 means the vehicle was rented almost every day in that period. A low bar means the vehicle was mostly waiting for a customer.
+
+The admin can use this chart to see which vehicles earn the most and which ones are not used enough.
+
+Staff and customers cannot open the Reports page.
 
 ## 9. Admin: approving staff
 
