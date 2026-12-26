@@ -2,7 +2,7 @@
 
 Base address: `http://localhost:5295/api`
 
-Every endpoint except sign-up, verify-otp, login and the health check needs a login token. Send it as `Authorization: Bearer <token>`. The server checks the role inside the token on every request.
+Every endpoint except sign-up, verify-otp, resend-otp, login and the health check needs a login token. Send it as `Authorization: Bearer <token>`. The server checks the role inside the token on every request.
 
 Roles: **customer**, **staff**, **admin**. "Any user" means any logged-in person.
 
@@ -12,6 +12,7 @@ Roles: **customer**, **staff**, **admin**. "Any user" means any logged-in person
 |--------|------|-----|--------------|
 | POST | `/auth/signup` | Anyone | Creates a customer or staff account and sends a 6-digit code |
 | POST | `/auth/verify-otp` | Anyone | Confirms the code. Customers can then log in. Staff wait for the admin |
+| POST | `/auth/resend-otp` | Anyone | Sends a new 6-digit code. Allowed once every 60 seconds |
 | POST | `/auth/login` | Anyone | Returns a token, the user id, name and role |
 | GET | `/auth/pending-staff` | Admin | Lists staff who are waiting for approval |
 | POST | `/auth/approve-staff/{id}` | Admin | Approves a waiting staff account |
@@ -52,6 +53,7 @@ Roles: **customer**, **staff**, **admin**. "Any user" means any logged-in person
 | Method | Path | Who | What it does |
 |--------|------|-----|--------------|
 | GET | `/rentals/available?start=&end=` | Any user | Lists vehicles free between two dates, with rent and deposit |
+| GET | `/rentals?status=` | Staff, admin | Lists all rentals. The status can be booked, active, returned or cancelled |
 | POST | `/rentals` | Staff, admin | Books a vehicle for a customer. The staff id comes from the token |
 | POST | `/rentals/{id}/pickup` | Staff, admin | The customer collects the vehicle (booked to active) |
 | POST | `/rentals/{id}/return` | Staff, admin | The vehicle comes back: fines, deposit refund and staff commission |
