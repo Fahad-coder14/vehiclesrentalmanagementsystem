@@ -25,7 +25,7 @@ The tests cover:
 
 ## 2. Manual API tests (Swagger)
 
-Tests 1 to 6 were run on 25 December 2026 tests 7 to 12 on 26 December 2026 at http://localhost:5295/swagger, and tests 13 to 16 on 26 December 2026 on the website at http://localhost:8501
+Tests 1 to 6 were run on 25 December 2026, tests 7 to 12 on 26 December 2026 at http://localhost:5295/swagger, and tests 13 to 16 on 26 December 2026 on the website at http://localhost:8501
 
 | No. | Test | Expected | Actual | Pass/Fail |
 |-----|------|----------|--------|-----------|
