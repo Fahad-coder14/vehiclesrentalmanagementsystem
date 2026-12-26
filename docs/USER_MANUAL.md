@@ -118,7 +118,23 @@ Example: a Toyota Corolla rented for 3 days costs Rs 30,400. Returned on time wi
 Only rentals with the status **active** appear in the Return list.
 
 ## 6. Staff: cancelling a rental
-(to be written)
+
+A staff member can cancel a rental that has not been picked up yet.
+
+1. Log in as staff and open **Manage Rentals**.
+2. Click the **Cancel** tab.
+3. Choose the booked rental from the list.
+4. Click **Confirm cancellation**.
+5. A green message says the rental was cancelled. In the **All rentals** tab its status is now **cancelled**.
+
+### Cancellation fee
+
+- If the rental is cancelled **before the day before the start date**, there is no fee.
+- If it is cancelled **the day before the start date or later**, the fee is 20% of the rent.
+
+Only rentals with the status **booked** appear in the Cancel list. A rental that is already active or returned cannot be cancelled. A cancelled vehicle becomes free again, so another customer can book it for the same dates.
+
+Customers can also cancel their own booked rentals. They do this on the **My Rentals** page (see section 3).
 
 ## 7. Managing customers and vehicles
 (to be written)
