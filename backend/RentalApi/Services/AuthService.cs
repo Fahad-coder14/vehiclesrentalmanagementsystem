@@ -118,6 +118,31 @@ public class AuthService
             throw new AuthException("No waiting staff account with that id.", 404);
     }
 
+    private const int ResendSeconds = 60;
+
+    // A new code is allowed only 60 seconds after the last one was made.
+    public static bool CanResend(DateTime lastCodeExpiresAt, DateTime now)
+    {
+        DateTime made = lastCodeExpiresAt.AddMinutes(-OtpMinutes);
+        return (now - made).TotalSeconds >= ResendSeconds;
+    }
+
+    public async Task<string> ResendOtpAsync(ResendOtpRequest req)
+    {
+        var user = await _repo.FindByLoginAsync(req.Login.Trim().ToLower())
+                   ?? await _repo.FindByLoginAsync(req.Login.Trim())
+                   ?? throw new AuthException("User not found.", 404);
+
+        if (user.IsVerified)
+            throw new AuthException("Account is already verified.");
+
+        var old = await _repo.GetActiveOtpAsync(user.UserId);
+        if (old != null && !CanResend(old.Value.ExpiresAt, DateTime.Now))
+            throw new AuthException($"Please wait {ResendSeconds} seconds before asking for a new code.", 429);
+
+        await SendOtpAsync(user.UserId, user.Email, user.Phone);
+        return "A new 6-digit code was sent. It is valid for 5 minutes.";
+    }
     private async Task SendOtpAsync(int userId, string? email, string? phone)
     {
         string channel = email != null ? "email" : "sms";

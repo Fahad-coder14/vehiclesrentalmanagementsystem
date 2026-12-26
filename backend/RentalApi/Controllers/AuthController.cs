@@ -46,6 +46,18 @@ public class AuthController : ControllerBase
         }
     }
 
+    [HttpPost("resend-otp")]
+    public async Task<IActionResult> ResendOtp(ResendOtpRequest req)
+    {
+        try
+        {
+            return Ok(new { message = await _auth.ResendOtpAsync(req) });
+        }
+        catch (AuthException ex)
+        {
+            return StatusCode(ex.StatusCode, new { error = ex.Message });
+        }
+    }
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest req)
     {
