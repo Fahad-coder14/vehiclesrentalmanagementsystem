@@ -96,6 +96,14 @@ Discounts for longer rentals are added automatically: 5% from 3 days, 10% from 5
 (to be written)
 
 ## 9. Admin: approving staff
-(to be written)
 
+New staff accounts cannot log in until the admin approves them.
 
+1. A person signs up as **Staff** and verifies their code. They now wait for approval. If they try to log in, they see "Your staff account is waiting for admin approval."
+2. Log in as the admin and open **Staff Approvals** from the menu.
+3. Each waiting person is shown with their name, email and phone.
+4. Click **Approve** to let them log in. They can use the staff pages straight away.
+5. Click **Reject** to remove the account. The person can sign up again later.
+6. If nobody is waiting, the page says "No staff are waiting for approval."
+
+Only people who verified their code appear in the list.
