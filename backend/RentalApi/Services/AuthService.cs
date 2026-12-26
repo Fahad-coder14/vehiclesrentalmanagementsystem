@@ -23,7 +23,7 @@ public class AuthService
     public async Task<string> SignupAsync(SignupRequest req)
     {
         string? email = string.IsNullOrWhiteSpace(req.Email) ? null : req.Email.Trim().ToLower();
-        string? phone = string.IsNullOrWhiteSpace(req.Phone) ? null : req.Phone.Trim();
+        string? phone = string.IsNullOrWhiteSpace(req.Phone) ? null : NormalizePhone(req.Phone);
         string type = (req.AccountType ?? "customer").Trim().ToLower();
 
         if (string.IsNullOrWhiteSpace(req.FullName))
@@ -61,6 +61,7 @@ public class AuthService
     {
         var user = await _repo.FindByLoginAsync(req.Login.Trim().ToLower())
                    ?? await _repo.FindByLoginAsync(req.Login.Trim())
+                   ?? await _repo.FindByLoginAsync(NormalizePhone(req.Login.Trim())!)
                    ?? throw new AuthException("User not found.", 404);
 
         if (user.IsVerified)
@@ -87,6 +88,7 @@ public class AuthService
     {
         var user = await _repo.FindByLoginAsync(req.Login.Trim().ToLower())
                    ?? await _repo.FindByLoginAsync(req.Login.Trim())
+                   ?? await _repo.FindByLoginAsync(NormalizePhone(req.Login.Trim())!)
                    ?? throw new AuthException("Wrong login or password.", 401);
 
         if (!BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
@@ -118,6 +120,14 @@ public class AuthService
             throw new AuthException("No waiting staff account with that id.", 404);
     }
 
+    // Stores every phone number in one format: 03XXXXXXXXX.
+    // So +923001234567 and 03001234567 are the same number.
+    public static string? NormalizePhone(string? phone)
+    {
+        if (phone == null) return null;
+        string t = phone.Trim();
+        return t.StartsWith("+92") && t.Length > 3 ? "0" + t.Substring(3) : t;
+    }
     private const int ResendSeconds = 60;
 
     // A new code is allowed only 60 seconds after the last one was made.
@@ -131,6 +141,7 @@ public class AuthService
     {
         var user = await _repo.FindByLoginAsync(req.Login.Trim().ToLower())
                    ?? await _repo.FindByLoginAsync(req.Login.Trim())
+                   ?? await _repo.FindByLoginAsync(NormalizePhone(req.Login.Trim())!)
                    ?? throw new AuthException("User not found.", 404);
 
         if (user.IsVerified)
