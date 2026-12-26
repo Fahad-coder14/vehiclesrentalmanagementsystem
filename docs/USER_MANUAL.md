@@ -84,7 +84,38 @@ If a booking is refused, a red message explains why. Common reasons:
 
 Discounts for longer rentals are added automatically: 5% from 3 days, 10% from 5 days and 15% from 7 days.
 ## 5. Staff: picking up and returning a vehicle
-(to be written)
+
+Log in as a staff member and open **Manage Rentals** in the left menu. The page has four tabs: All rentals, Pick up, Return and Cancel.
+
+### Picking up a vehicle
+
+1. Click the **Pick up** tab.
+2. Choose the rental from the list. Each line shows the rental number, the customer, the vehicle and the dates.
+3. Click **Confirm pick-up**.
+4. A green message says the rental is now active. The vehicle is with the customer.
+
+Only rentals with the status **booked** appear in this list.
+
+### Returning a vehicle
+
+1. Click the **Return** tab.
+2. Choose the active rental from the list.
+3. Check the **Return date**. It is today by default.
+4. Type the **Damage charge** in rupees. Leave it as 0 if there is no damage.
+5. Write a short note in **Condition notes**, for example "No damage".
+6. Click **Confirm return**.
+
+The system then shows:
+
+- **Rent due**: the rent after the long-rental discount.
+- **Fines**: the late fine plus the damage charge.
+- **Deposit refund**: the deposit given back to the customer.
+- **Extra to collect**: money the customer still has to pay if the fines are bigger than the deposit.
+- **Your commission**: 5% of the rent, saved for the staff member who did the return.
+
+Example: a Toyota Corolla rented for 3 days costs Rs 30,400. Returned on time with no damage, the fines are Rs 0, the deposit refund is Rs 10,000 and the commission is Rs 1,520.
+
+Only rentals with the status **active** appear in the Return list.
 
 ## 6. Staff: cancelling a rental
 (to be written)
