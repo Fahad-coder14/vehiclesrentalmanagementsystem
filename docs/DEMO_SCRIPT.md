@@ -8,10 +8,11 @@ Car and Bike Rental Management System. About 10 minutes.
 3. Terminal 2: `cd frontend` then `.venv\Scripts\python.exe -m streamlit run app.py`.
 4. Browser tab 1: http://localhost:8501 (the app). Browser tab 2: http://localhost:5295/swagger.
 5. Demo accounts: admin `admin@rental.pk` / `Admin@123`, staff `sara@rental.pk` / `Staff@123`.
+6. Email codes are sent through Gmail. SMS codes are simulated: read them in the backend window.
 
 ## Part 1: Customer (2 minutes)
 1. On the Home page open **Sign up**, choose Customer, fill the form. Show that a wrong phone or a weak password is refused before anything is sent.
-2. Enter the 6-digit code on **Verify code**. Then **Log in**.
+2. Enter the 6-digit code on **Verify code**. Then **Log in**. Show **Send a new code** (allowed once every 60 seconds). Sign up again with the same phone or email: it is refused.
 3. Open **My Rentals**, create the customer profile (CNIC, licence).
 4. Open **Browse Vehicles**, pick dates, book a vehicle. Show the rent, discount and deposit.
 
@@ -33,7 +34,7 @@ Car and Bike Rental Management System. About 10 minutes.
 ## Part 5: Security and tests (1 minute)
 1. In Swagger, call `GET /api/vehicles` without a token: 401.
 2. Log in as staff and call `GET /api/reports/kpis`: 403.
-3. Show `dotnet test`: 84 tests pass.
+3. Show `dotnet test`: 100 tests pass.
 
 ## Questions the instructor may ask
 - **Where is inheritance?** Abstract `Vehicle` with `Car`, `Bike`, `Van`; each calculates its own rent and deposit.
